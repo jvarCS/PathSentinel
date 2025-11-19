@@ -211,15 +211,36 @@ public class ManifestAnalysis extends ProcessManifest {
     
     public Set<String> getProviderAuthorities() {
         Set<String> authorities = new HashSet<>();
-        
+
         for (AXmlNode provider : this.providers) {
             if (provider.hasAttribute("authorities")) {
-                String auth = (String)provider.getAttribute("authorities").getValue();
-                if (auth != null && !auth.isEmpty()) {
-                    authorities.add(auth);
+                // Check if the "authorities" attribute exists
+                AXmlAttribute authoritiesAttr = provider.getAttribute("authorities");
+                if (authoritiesAttr != null) {
+                    Object value = authoritiesAttr.getValue();
+
+                    // Check if the value is a String
+                    if (value instanceof String) {
+                        String auth = (String) value;
+                        if (auth != null && !auth.isEmpty()) {
+                            authorities.add(auth);
+                        }
+                    } else {
+                        // Handle the case where the value is not a String (if necessary)
+                        System.out.println("The authorities attribute is not a String: " + value);
+                    }
                 }
             }
         }
+
+//        for (AXmlNode provider : this.providers) {
+//            if (provider.hasAttribute("authorities")) {
+//                String auth = (String)provider.getAttribute("authorities").getValue();
+//                if (auth != null && !auth.isEmpty()) {
+//                    authorities.add(auth);
+//                }
+//            }
+//        }
         
         return authorities;
     }
@@ -281,7 +302,7 @@ public class ManifestAnalysis extends ProcessManifest {
         String packageName = getPackageName();
         if (className.startsWith(".")) {
             return packageName + className;
-        } else if (className.substring(0, 1).equals(
+        } else if (!className.isEmpty() && className.substring(0, 1).equals(
                     className.substring(0, 1).toUpperCase())) {
             return packageName + "." + className;
         } else {
